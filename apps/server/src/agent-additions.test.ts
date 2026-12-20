@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 /**
- * What Syntax adds to every agent session: the instructions it starts with and the
+ * What Seyams Taste adds to every agent session: the instructions it starts with and the
  * definitions of its own MCP tools, which ride in every request. Each must stay
  * under a budget and be the same bytes on another day and in another process, so a
  * provider's prompt cache keeps hitting. A change that grows them raises a cap here
@@ -17,17 +17,17 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 const BUDGET = {
   replyStyle: 904,
   replyFirst: 230,
-  aboutApp: 933,
+  aboutApp: 939,
   /** Grew on purpose (19 Dec): what makes a good visual, a "better" per stat, a unit per delta, the form kind and mermaid for diagrams. */
   visualFormat: 2_385,
-  subagent: 388,
+  subagent: 394,
   catalogPerSkill: 160,
   /** The lines of the skills packages/default-skills ships (five since cinetic v3; the
       summaries say which video skill is which and that taste-skill also does dashboards). */
   catalogShipped: 351,
   toolsAgent: 3_606,
-  toolsBrowser: 8_841,
-  toolsComputer: 14_361,
+  toolsBrowser: 8_879,
+  toolsComputer: 14_429,
 }
 
 type Modules = {
@@ -128,7 +128,7 @@ afterEach(() => {
   for (const folder of folders.splice(0)) rmSync(folder, { recursive: true, force: true })
 })
 
-/** Everything an agent reads from Syntax at a session start, by piece. */
+/** Everything an agent reads from Seyams Taste at a session start, by piece. */
 async function snapshot(root: string) {
   const modules = await load()
   const catalog = modules.skills.loadDefaultSkills(root)
@@ -146,7 +146,7 @@ async function snapshot(root: string) {
   }
 }
 
-describe('what Syntax adds to every agent session', () => {
+describe('what Seyams Taste adds to every agent session', () => {
   it('stays within its budget', async () => {
     const root = bundle()
     const added = await snapshot(root)
