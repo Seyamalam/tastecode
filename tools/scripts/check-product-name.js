@@ -85,6 +85,14 @@ const TEST_FILE =
 const DOCS_FILE = /\.(?:md|html|txt)$|^docs\/|^[^/.]+$/
 const COMMENT_START = /^\s*(?:\/\/|\/\*|\*|#|;|<!--)/
 
+/** Whether the earlier name is itself inside a line or JSX comment on this line. */
+function inLineComment(text) {
+  const at = text.search(LEGACY_PATTERN)
+  if (at === -1) return false
+  const before = text.slice(0, at)
+  return /(?:^|\s)(?:\/\/|\/\*|<!--)|\{\/\*/.test(before)
+}
+
 /**
  * The lines of a file that sit inside a block comment (`/* … *\/`), by a plain line scan.
  * Good enough for this repository's sources: a lone `/*` inside a string would fool it, and
@@ -180,7 +188,11 @@ export function classify(matches, entries, readText) {
       return { ...match, kind: 'mirror' }
     if (TEST_FILE.test(match.file)) return { ...match, kind: 'test' }
     if (DOCS_FILE.test(match.file)) return { ...match, kind: 'docs' }
-    if (COMMENT_START.test(match.text) || inBlockComment(match.file, match.line))
+    if (
+      COMMENT_START.test(match.text) ||
+      inLineComment(match.text) ||
+      inBlockComment(match.file, match.line)
+    )
       return { ...match, kind: 'comment' }
     // Entries cover code only: what runs, ships or is read by a program.
     const entry = entries.find(
