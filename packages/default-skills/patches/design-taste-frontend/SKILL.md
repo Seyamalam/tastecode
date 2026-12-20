@@ -16,12 +16,12 @@ hooks:
 
 Respect the brief, language, identity, stack, accessibility and behavior. Scope edits. Critique the biggest issue first. For an existing 2.5 kit build with an armed gate or an explicit kit request, follow [the kit workflow](references/kit.md) instead.
 
-## In Syntax: no picture library
+## In Seyams Taste: no picture library
 
-Syntax ships this skill without its photo library and without the sample pictures of its demos,
+Seyams Taste ships this skill without its photo library and without the sample pictures of its demos,
 hero templates and finished example pages. There are no default, library or stock images. Every
 picture on a page comes from the brief or the user's own files. In a Design mode run, it can also
-come from Syntax's own Asset phase. Those files are what `style.mjs --image` and `look.mjs --assets`
+come from Seyams Taste's own Asset phase. Those files are what `style.mjs --image` and `look.mjs --assets`
 take, and a ground that needs a photograph (`ground.mjs`) takes one with `--src`. `scripts/photos.mjs`
 is switched off and says so: it deals no library frame and runs no live search. When this skill or a
 reference speaks of library frames, dealt photographs, the draft path, a live search or stand-in

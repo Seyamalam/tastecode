@@ -20,7 +20,7 @@ Two parts in `packages/default-skills/skills.json` do this:
 - `patch` lists the upstream files that the files in this folder replace, each with the sha256 of the
   upstream file it was written against (taste-skill v2.6.0, the release on `main` at 7de35f0ae3,
   since 2026-12-18):
-  - `SKILL.md`: the upstream text plus a section, "In Syntax: no picture library". It says that
+  - `SKILL.md`: the upstream text plus a section, "In Seyams Taste: no picture library". It says that
     `photos.mjs` deals no library frame and runs no live search, that the user's files are what
     `style.mjs --image`, `look.mjs --assets` and `ground.mjs --src` take, that a section without the
     user's picture is built type-led or around the product's UI or keeps a named client slot, that
@@ -28,7 +28,7 @@ Two parts in `packages/default-skills/skills.json` do this:
     previews) is never content, that the finished example pages ship without their pictures and
     fonts, and that a product render or Three.js piece gets posters and stills made for its page. The
     front matter's Stop hook gets one more place to look for `gate.mjs`,
-    `$CLAUDE_PLUGIN_ROOT/skills/design-taste-frontend/` (Syntax's plugin layout; upstream only looks
+    `$CLAUDE_PLUGIN_ROOT/skills/design-taste-frontend/` (Seyams Taste's plugin layout; upstream only looks
     in `skills/taste-skill/`), so the finish gate is found whether or not `CLAUDE_SKILL_DIR` is set
     and before any personal copy under `$HOME`. Nothing else in the hook changes.
   - `references/kit.md`: v2.6 moved the 2.5 kit workflow here, with the three sentences the v2.5.4
