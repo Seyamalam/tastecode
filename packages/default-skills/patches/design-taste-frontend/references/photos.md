@@ -2,10 +2,10 @@
 
 On quiet pages, check aligned 1440 × 900 screens, including the last partial screen. At least three in four show the section’s subject. A product window in HTML, a photograph from the ladder, a drawing on a drawn page, a figure from supplied numbers, a map, a document or a named logo can carry the point. Use another view for another claim. Decorative shapes, icon tiles and unrelated photographs add no evidence.
 
-**In Syntax there is no picture library.** This skill ships without the upstream photo library and
+**In Seyams Taste there is no picture library.** This skill ships without the upstream photo library and
 without sample pictures, and `scripts/photos.mjs` is switched off: nothing is dealt, searched,
 fetched or filled from stock. The pictures come from the brief and the user's own files. In a Design
-mode run, they can also come from Syntax's Asset phase, which records where each file came from.
+mode run, they can also come from Seyams Taste's Asset phase, which records where each file came from.
 
 
 ## Choose the picture
@@ -18,7 +18,7 @@ For photographs, write `data-source` and `data-subject` on the image. For a pict
 
 ## Where to find a photograph
 
-In Syntax, from the brief, the user's own files or Syntax's Asset phase only. Look at the actual frame before using it. Do not claim a picture depicts a named client's work when it does not.
+In Seyams Taste, from the brief, the user's own files or Seyams Taste's Asset phase only. Look at the actual frame before using it. Do not claim a picture depicts a named client's work when it does not.
 
 For a project case, show the client’s photograph when supplied. Otherwise list the photograph the case needs in the report. A plan can explain the change beside that picture. List the client shots needed to replace stand-ins. Where no photograph of the right kind exists yet, build the section type-led or around the product's UI and name the file to shoot in the build report, never on the page. Never a grey box, never a drawing in a photograph's place. For a guesthouse ask for each whole room from the door, the building, the breakfast as served and a daylight detail. For a workshop ask for the bench, a hand using the tool and the finished piece.
 
