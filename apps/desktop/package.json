@@ -145,7 +145,7 @@
     "publish": [
       {
         "provider": "github",
-        "owner": "Leonxlnx",
+        "owner": "Seyamalam",
         "repo": "tastecode",
         "releaseType": "draft"
       }
