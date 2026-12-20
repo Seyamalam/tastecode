@@ -218,8 +218,12 @@ export class GitHubReleaseProvider extends Provider<UpdateInfo> {
         return this.latestFromReleaseList()
       if (gt(listed.latest.version, current)) return listed.latest
     }
+    return this.upToDate()
+  }
+
+  private upToDate(): UpdateInfo {
     return {
-      version: current,
+      version: this.installed.currentVersion.version,
       files: [],
       path: '',
       sha512: '',
