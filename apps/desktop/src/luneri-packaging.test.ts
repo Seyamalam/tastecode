@@ -41,7 +41,7 @@ describe("desktop packaging of the designer's interface", () => {
     expect(manifest.productName).toBe(PRODUCT_OS_NAME)
     expect(manifest.build.appId).toBe('dev.tastecode.desktop')
     expect(manifest.build.publish).toEqual([
-      expect.objectContaining({ provider: 'github', owner: 'Leonxlnx', repo: 'tastecode' }),
+      expect.objectContaining({ provider: 'github', owner: 'Seyamalam', repo: 'tastecode' }),
     ])
     expect(JSON.stringify(manifest)).not.toMatch(/yolren\/mac-glass|"Yolren/)
   })
