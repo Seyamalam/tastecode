@@ -162,6 +162,16 @@ describe('GitHub asset releases', () => {
     expect(fetch.mock.calls[0]![0]).toBe('https://github.com/Seyamalam/tastecode/releases.atom')
   })
 
+  it('reports no update before the fork publishes its first release', async () => {
+    const fetch = feedFetch(feed(), {}, [])
+    const result = await providerWith(fetch, '0.1.1').getLatestVersion()
+    expect(result).toMatchObject({ version: '0.1.1', files: [] })
+    expect(fetch.mock.calls.map(([url]) => url.split('/').pop())).toEqual([
+      'releases.atom',
+      'releases?per_page=100&page=1',
+    ])
+  })
+
   it('confirms the newest tag through the API with one request', async () => {
     const fetch = feedFetch(feed('v0.1.2', 'v0.1.1'), {
       'v0.1.2': Response.json(localRelease('0.1.2')),

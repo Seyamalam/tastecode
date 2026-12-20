@@ -93,12 +93,16 @@ export function newerTags(tags: string[], current: string): string[] {
   return [...newer.keys()].sort(rcompare).map((version) => newer.get(version)!)
 }
 
-export function selectLatestRelease(rows: unknown[]): Release {
+function latestPublishedRelease(rows: unknown[]): Release | undefined {
   const releases = rows
     .map((row) => releaseSchema.parse(row))
     .filter((release) => !release.draft && release.published_at && versionFromTag(release.tag_name))
   releases.sort((a, b) => rcompare(versionFromTag(a.tag_name)!, versionFromTag(b.tag_name)!))
-  const latest = releases[0]
+  return releases[0]
+}
+
+export function selectLatestRelease(rows: unknown[]): Release {
+  const latest = latestPublishedRelease(rows)
   if (!latest) throw new Error(`No published ${PRODUCT_NAME} release is available.`)
   return latest
 }
@@ -244,7 +248,9 @@ export class GitHubReleaseProvider extends Provider<UpdateInfo> {
       if (!Array.isArray(rows)) throw new Error('GitHub returned an invalid release list.')
       releases.push(...rows)
       if (rows.length < 100) {
-        const latest = releaseUpdateInfo(selectLatestRelease(releases), this.platform, process.arch)
+        const selected = latestPublishedRelease(releases)
+        if (!selected) return this.upToDate()
+        const latest = releaseUpdateInfo(selected, this.platform, process.arch)
         this.releaseList = { checkedAt: Date.now(), latest }
         return latest
       }
