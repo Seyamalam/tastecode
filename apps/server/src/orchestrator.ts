@@ -55,7 +55,11 @@ import {
 } from './provider-controls.js'
 import { ModelListCache } from './model-list-cache.js'
 import { PROVIDER_CAPABILITIES, PROVIDER_NAMES } from './provider-capabilities.js'
-import { assertProviderOffered } from './provider-edition.js'
+import {
+  acpRegistryAgentOffered,
+  assertAcpRegistryAgentOffered,
+  assertProviderOffered,
+} from './provider-edition.js'
 import {
   contextForLaunch,
   providerContextControl,
@@ -1267,6 +1271,7 @@ export class Orchestrator {
    * again. Each account has lists of its own, since its plan may offer other models.
    */
   async listModels(provider: ProviderId, agent?: string, accountId?: AccountId): Promise<Model[]> {
+    if (provider === 'acp' && agent !== undefined) this.#assertAcpAgentOffered(agent)
     const scope = this.#scope(provider, sourceAccount(agent, accountId))
     if (!scope.controls.forProvider(provider).listModels) return []
     return scope.modelLists.list(provider, agent)
@@ -3569,6 +3574,20 @@ export class Orchestrator {
     return findAgentSpec(agent)?.name ?? agent
   }
 
+  /** Enforce the edition before a cached model list can answer for a built-in ACP agent. */
+  #assertAcpAgentOffered(agent: string): void {
+    const harness = this.#customHarnesses.find(agent)
+    if (harness) {
+      if (harness.provider !== 'acp') {
+        throw new Error(
+          `custom harness "${harness.displayName}" is configured for ${harness.provider}`,
+        )
+      }
+      return
+    }
+    assertAcpRegistryAgentOffered(agent)
+  }
+
   /**
    * Providers in the roster, and their agents (an ACP agent in the roster, a
    * custom harness the user added), with a model list this launch already read,
@@ -3610,7 +3629,8 @@ export class Orchestrator {
         const offered =
           harness !== undefined
             ? harness.provider === provider
-            : roster === null || roster.includes(`${provider}:${agent}`)
+            : (provider !== 'acp' || acpRegistryAgentOffered(agent)) &&
+              (roster === null || roster.includes(`${provider}:${agent}`))
         if (offered) add(provider, agent, models)
       }
     }

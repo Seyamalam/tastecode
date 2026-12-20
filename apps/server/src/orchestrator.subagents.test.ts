@@ -11,6 +11,7 @@ import type { AgentSession, ProviderRuntime, StartOptions } from './adapters.js'
 import { AGENT_TOOLS_SERVER_ID } from './agent-tools-mcp.js'
 import { McpConfigStore } from './mcp-config.js'
 import { Orchestrator } from './orchestrator.js'
+import { takeEdition } from './provider-edition.js'
 import { Store } from './store.js'
 import { SUBAGENT_INSTRUCTIONS, withoutUnreadSubagentResults } from './subagent-broker.js'
 import { VISUAL_FORMAT_INSTRUCTIONS } from './visual-format.js'
@@ -52,6 +53,7 @@ class FakeSession implements AgentSession {
 
 const cleanups: Array<() => Promise<void> | void> = []
 afterEach(async () => {
+  takeEdition({})
   for (const cleanup of cleanups.splice(0).reverse()) await cleanup()
 })
 
@@ -355,6 +357,33 @@ describe('sub-agents on another provider', { timeout: 30_000 }, () => {
     await until(() => h.sessions[2]?.sent.length === 1)
     expect(h.started[2]!.provider).toBe('claude-code')
     expect(h.started[2]!.options.agent).toBeUndefined()
+  })
+
+  it('keeps a hidden built-in ACP agent out of cached model choices in a release build', async () => {
+    const h = harness()
+    await h.orchestrator.listModels('acp', 'copilot')
+    await h.orchestrator.listModels('claude-code')
+
+    takeEdition({ HARNESS_EDITION: 'release' })
+    await expect(h.orchestrator.listModels('acp', 'copilot')).rejects.toThrow(
+      'ACP agent "copilot" is not part of this',
+    )
+
+    const parent = await h.orchestrator.startThread('claude-code', h.directory, {
+      approval: 'full',
+    })
+    const parentOptions = h.started[0]!.options
+    h.sessions[0]!.emit({
+      type: 'turn.started',
+      turn: { id: 'parent-turn', threadId: parent.id, status: 'running', createdAt: Date.now() },
+    })
+    const listed = (await callTool(parentOptions, 'list_agent_models', {})) as {
+      providers: Array<Record<string, unknown>>
+    }
+    expect(listed.providers).toContainEqual(expect.objectContaining({ provider: 'claude-code' }))
+    expect(listed.providers).not.toContainEqual(
+      expect.objectContaining({ provider: 'acp', agent: 'copilot' }),
+    )
   })
 
   it('offers agent tools to every active provider and omits them for removed or ephemeral chats', async () => {
