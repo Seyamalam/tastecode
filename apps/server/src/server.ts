@@ -47,7 +47,7 @@ import type { CheckoutPullRequests } from './checkout-pull-request.js'
 import type { PullRequestService } from './pull-requests.js'
 import { sourceAccount } from './account-directory.js'
 import { ProviderAccounts } from './provider-accounts.js'
-import { providerOffered } from './provider-edition.js'
+import { acpRegistryAgentOffered, providerOffered } from './provider-edition.js'
 import { DEFAULT_PORT } from './server-config.js'
 import { Store } from './store.js'
 import { createProjectFolderWatch } from './project-folders.js'
@@ -1834,20 +1834,22 @@ export function startServer(
         const { acpCanSignOut, detectAgents } = await import('@harness/adapter-acp/agents')
         const agents = await detectAgents()
         return {
-          agents: agents.map((agent) => {
-            const { id, name, installed, verified, install, setup, problem, maker } = agent
-            return {
-              id,
-              name,
-              installed,
-              verified,
-              setup,
-              signOut: acpCanSignOut(agent),
-              ...(!(install === undefined) ? { install } : {}),
-              ...(!(problem === undefined) ? { problem } : {}),
-              ...(!(maker === undefined) ? { maker } : {}),
-            }
-          }),
+          agents: agents
+            .filter((agent) => acpRegistryAgentOffered(agent.id))
+            .map((agent) => {
+              const { id, name, installed, verified, install, setup, problem, maker } = agent
+              return {
+                id,
+                name,
+                installed,
+                verified,
+                setup,
+                signOut: acpCanSignOut(agent),
+                ...(!(install === undefined) ? { install } : {}),
+                ...(!(problem === undefined) ? { problem } : {}),
+                ...(!(maker === undefined) ? { maker } : {}),
+              }
+            }),
         }
       }
 

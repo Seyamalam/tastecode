@@ -27,6 +27,7 @@ import {
 } from './custom-harness-launch.js'
 import { PRODUCT_NAME } from '@harness/contracts'
 import type { ModelListRead } from './model-list-cache.js'
+import { assertAcpRegistryAgentOffered } from './provider-edition.js'
 import { retryableLazy } from './retryable-lazy.js'
 import { mapProviderSession, StartupCleanupError } from './provider-session.js'
 
@@ -1002,6 +1003,7 @@ function acpRuntime(
   const open = async (workspacePath: string, options: StartOptions, threadId?: string) => {
     if (!options.agent) throw new Error('no ACP agent chosen')
     const harness = harnessFor('acp', options.agent, resolveHarness)
+    if (!harness) assertAcpRegistryAgentOffered(options.agent)
     const { AcpAdapter, prepareAcpMcpServers } = await loadAcpAdapter()
     const adapter = new AcpAdapter(
       options.agent,
@@ -1049,6 +1051,7 @@ function acpRuntime(
     async listModels(agent) {
       if (!agent) return []
       const harness = harnessFor('acp', agent, resolveHarness)
+      if (!harness) assertAcpRegistryAgentOffered(agent)
       const { AcpAdapter } = await loadAcpAdapter()
       return new AcpAdapter(
         agent,
