@@ -1783,7 +1783,7 @@ describe('usage history in a release build', () => {
     'acp',
     'api',
   ]
-  const releaseProviders: ProviderId[] = ['claude-code', 'codex', 'grok', 'cursor']
+  const releaseProviders: ProviderId[] = ['claude-code', 'codex', 'grok', 'cursor', 'acp']
 
   /** The archives one scan was asked to read, as provider:account. */
   async function scannedArchives(): Promise<string[]> {
