@@ -6,7 +6,7 @@ import { PRODUCT_NAME } from '@harness/contracts'
  * them when a chat is read back accepts each of these too. Never remove one: old chats keep
  * their text for good.
  */
-export const EARLIER_PRODUCT_NAMES: readonly string[] = ['TasteCode']
+export const EARLIER_PRODUCT_NAMES: readonly string[] = ['Syntax', 'TasteCode']
 
 /**
  * One text in the wording of every name: the current name first, then the earlier ones,
