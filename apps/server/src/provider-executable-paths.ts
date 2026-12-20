@@ -2,7 +2,7 @@ import { ACP_AGENTS } from '@harness/adapter-acp/agents'
 import path from 'node:path'
 import { commandOverride, quoteCmdArgument, setCommandOverride } from '@harness/proc/cli'
 import { resolveProviderExecutable } from './custom-harness-launch.js'
-import { assertProviderOffered } from './provider-edition.js'
+import { assertAcpRegistryAgentOffered, assertProviderOffered } from './provider-edition.js'
 import { providerCommand } from './provider-commands.js'
 import type { Store } from './store.js'
 
@@ -24,9 +24,8 @@ export function restoreProviderExecutablePaths(store: Store): void {
 export function updateProviderExecutablePath(store: Store, source: string, entered: string) {
   const command = commandFor(source)
   if (!command) throw new Error('Unknown built-in CLI provider.')
-  assertProviderOffered(
-    source.startsWith('acp:') ? 'acp' : (source as Parameters<typeof assertProviderOffered>[0]),
-  )
+  if (source.startsWith('acp:')) assertAcpRegistryAgentOffered(source.slice(4))
+  else assertProviderOffered(source as Parameters<typeof assertProviderOffered>[0])
   const executable = entered.trim() === '' ? '' : resolveProviderExecutable(entered)
   const paths = store.updateProviderExecutablePath(source, executable)
   setCommandOverride(command, executable || undefined)

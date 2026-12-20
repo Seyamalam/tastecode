@@ -17,7 +17,12 @@ import type { ProviderSetup, ProviderSourceShape, ProviderStatus } from '@harnes
 import { refreshWindowsPath } from '@harness/proc/desktop-path'
 import { cliProbe, type CliVersionSnapshot } from './cli-probe.js'
 import { PROVIDER_COMMANDS } from './provider-commands.js'
-import { assertProviderOffered, providerOffered } from './provider-edition.js'
+import {
+  acpRegistryAgentOffered,
+  assertAcpRegistryAgentOffered,
+  assertProviderOffered,
+  providerOffered,
+} from './provider-edition.js'
 
 /**
  * What this machine can actually run.
@@ -188,7 +193,7 @@ export type SystemProbe = {
   isInstalled(command: string): Promise<boolean>
   version(command: string): Promise<string | undefined>
   auth(provider: ProviderStatus['id']): Promise<ProviderStatus['auth']>
-  acpAgents(): Promise<Array<{ name: string; installed: boolean }>>
+  acpAgents(): Promise<Array<{ id: string; name: string; installed: boolean }>>
   /** Pick up PATH changes made since launch, such as an installer's new folder. */
   refreshPath?(): Promise<void>
 }
@@ -384,6 +389,7 @@ export async function installCommandFor(
       ? await (async () => {
           const { findAgentSpec } = await import('@harness/adapter-acp/agents')
           const spec = agent ? findAgentSpec(agent) : undefined
+          if (spec && agent) assertAcpRegistryAgentOffered(agent)
           return spec ? { name: spec.name, setup: spec.setup } : undefined
         })()
       : (() => {
@@ -414,6 +420,7 @@ export async function launchCommandFor(
     const { findAgentSpec } = await import('@harness/adapter-acp/agents')
     const spec = agent ? findAgentSpec(agent) : undefined
     if (!spec) throw new Error(`unknown launch target: ${agent ?? provider}`)
+    if (agent) assertAcpRegistryAgentOffered(agent)
     if (spec.setup.login !== 'provider') {
       throw new Error(`${spec.name} signs in through the app, not its own CLI`)
     }
@@ -541,7 +548,7 @@ async function probe(entry: Probe, system: SystemProbe): Promise<ProviderStatus>
  */
 async function acpStatus(system: SystemProbe): Promise<ProviderStatus> {
   const agents = await system.acpAgents()
-  const present = agents.filter((agent) => agent.installed)
+  const present = agents.filter((agent) => agent.installed && acpRegistryAgentOffered(agent.id))
 
   return {
     id: 'acp',

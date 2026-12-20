@@ -38,7 +38,11 @@ import {
 import type { ModelListRead } from './model-list-cache.js'
 import { ProjectInventoryCache, type ProjectInventoryService } from './project-inventory-cache.js'
 import { PROVIDER_CAPABILITIES, type ProviderControlCapabilities } from './provider-capabilities.js'
-import { providerOffered } from './provider-edition.js'
+import {
+  acpRegistryAgentOffered,
+  assertAcpRegistryAgentOffered,
+  providerOffered,
+} from './provider-edition.js'
 import { retryableLazy } from './retryable-lazy.js'
 import { WatchLeases } from './watch-leases.js'
 
@@ -582,9 +586,15 @@ const defaultServices = {
   acp: {
     // ACP sessions can only add servers.
     validateMcpServer: validateAcpMcpServer,
-    account: async (agent) => (agent ? (await loadAcp()).acpAccount(agent) : { signedIn: false }),
+    account: async (agent) => {
+      if (!agent) return { signedIn: false }
+      if (!acpRegistryAgentOffered(agent)) return { signedIn: false }
+      return (await loadAcp()).acpAccount(agent)
+    },
     signOut: async (agent) => {
-      if (agent) await (await loadAcp()).acpSignOut(agent)
+      if (!agent) return
+      assertAcpRegistryAgentOffered(agent)
+      await (await loadAcp()).acpSignOut(agent)
     },
   },
 } satisfies Record<ProviderId, ProviderServices>

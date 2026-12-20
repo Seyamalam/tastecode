@@ -12,7 +12,11 @@ import { PRODUCT_NAME } from '@harness/contracts'
  */
 // Antigravity is left out of public builds: Google's Antigravity FAQ says wrapping agy
 // inside third-party apps is not supported under consumer plans (Leon, 2026-11-03).
-const RELEASE_PROVIDERS: readonly ProviderId[] = ['claude-code', 'codex', 'grok', 'cursor']
+const RELEASE_PROVIDERS: readonly ProviderId[] = ['claude-code', 'codex', 'grok', 'cursor', 'acp']
+
+// ACP is one provider over a registry of agents. The private release offers Devin
+// without turning the whole registry loose in its agent setup.
+const RELEASE_ACP_AGENTS: ReadonlySet<string> = new Set(['devin'])
 
 let offered: ReadonlySet<ProviderId> | undefined
 
@@ -39,6 +43,20 @@ export function assertProviderOffered(provider: ProviderId): void {
   if (!providerOffered(provider)) {
     throw new Error(
       `${provider} is not part of this ${PRODUCT_NAME} build. This chat stays readable.`,
+    )
+  }
+}
+
+/** Whether a built-in ACP registry agent appears in and can be driven by this build. */
+export function acpRegistryAgentOffered(agent: string): boolean {
+  return !offered || (offered.has('acp') && RELEASE_ACP_AGENTS.has(agent))
+}
+
+export function assertAcpRegistryAgentOffered(agent: string): void {
+  assertProviderOffered('acp')
+  if (!acpRegistryAgentOffered(agent)) {
+    throw new Error(
+      `ACP agent "${agent}" is not part of this ${PRODUCT_NAME} build. This chat stays readable.`,
     )
   }
 }

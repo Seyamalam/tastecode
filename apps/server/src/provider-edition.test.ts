@@ -4,7 +4,7 @@ import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { CustomHarnessStore } from './custom-harnesses.js'
 import { ProviderControls } from './provider-controls.js'
-import { providerOffered, takeEdition } from './provider-edition.js'
+import { acpRegistryAgentOffered, providerOffered, takeEdition } from './provider-edition.js'
 import {
   detectProviders,
   installCommandFor,
@@ -18,7 +18,7 @@ const everything = (): SystemProbe => ({
   isInstalled: async () => true,
   version: async () => '1.0.0',
   auth: async () => 'unknown',
-  acpAgents: async () => [{ name: 'Gemini CLI', installed: true }],
+  acpAgents: async () => [{ id: 'gemini', name: 'Gemini CLI', installed: true }],
 })
 
 afterEach(() => takeEdition({}))
@@ -44,7 +44,57 @@ describe('build edition', () => {
   it('lists only the release providers in a release build', async () => {
     takeEdition({ HARNESS_EDITION: 'release' })
     const listed = await detectProviders(everything())
-    expect(listed.map((status) => status.id)).toEqual(['claude-code', 'codex', 'grok', 'cursor'])
+    expect(listed.map((status) => status.id)).toEqual([
+      'claude-code',
+      'codex',
+      'grok',
+      'cursor',
+      'acp',
+    ])
+    expect(listed.find((status) => status.id === 'acp')).toMatchObject({
+      installed: false,
+      problem: 'No ACP agent found on PATH',
+    })
+  })
+
+  it('offers Devin as the only built-in ACP agent in a release build', async () => {
+    takeEdition({ HARNESS_EDITION: 'release' })
+    expect(acpRegistryAgentOffered('devin')).toBe(true)
+    expect(acpRegistryAgentOffered('copilot')).toBe(false)
+    await expect(installCommandFor('acp', 'devin')).resolves.toContain('devin')
+    await expect(launchCommandFor('acp', 'devin')).resolves.toBe('devin auth login')
+    await expect(launchCommandFor('acp', 'copilot')).rejects.toThrow(
+      `ACP agent "copilot" is not part of this ${PRODUCT_NAME} build`,
+    )
+  })
+
+  it('offers every built-in ACP agent in a dev build', () => {
+    takeEdition({ HARNESS_EDITION: 'dev' })
+    expect(acpRegistryAgentOffered('devin')).toBe(true)
+    expect(acpRegistryAgentOffered('copilot')).toBe(true)
+  })
+
+  it('reports an installed Devin through the ACP provider in a release build', async () => {
+    takeEdition({ HARNESS_EDITION: 'release' })
+    const listed = await detectProviders({
+      ...everything(),
+      acpAgents: async () => [{ id: 'devin', name: 'Devin', installed: true }],
+    })
+    expect(listed.find((status) => status.id === 'acp')).toMatchObject({
+      installed: true,
+      version: 'Devin',
+    })
+  })
+
+  it('refuses to start or list models for a hidden built-in ACP agent', async () => {
+    takeEdition({ HARNESS_EDITION: 'release' })
+    const runtime = providerRuntime('acp', () => {})
+    await expect(runtime.start('/repo', { agent: 'copilot' })).rejects.toThrow(
+      `ACP agent "copilot" is not part of this ${PRODUCT_NAME} build`,
+    )
+    await expect(runtime.listModels('copilot')).rejects.toThrow(
+      `ACP agent "copilot" is not part of this ${PRODUCT_NAME} build`,
+    )
   })
 
   it('leaves Antigravity out of a release build', async () => {

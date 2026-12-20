@@ -346,8 +346,8 @@ describe('detectProviders', () => {
     const providers = await detectProviders(
       system({
         acpAgents: async () => [
-          { name: 'Kimi CLI', installed: true },
-          { name: 'Qwen Code', installed: true },
+          { id: 'kimi', name: 'Kimi CLI', installed: true },
+          { id: 'qwen', name: 'Qwen Code', installed: true },
         ],
       }),
     )
@@ -362,7 +362,7 @@ describe('detectProviders', () => {
   it('declares no capabilities while no ACP agent is installed', async () => {
     const acp = find(
       await detectProviders(
-        system({ acpAgents: async () => [{ name: 'Devin', installed: false }] }),
+        system({ acpAgents: async () => [{ id: 'devin', name: 'Devin', installed: false }] }),
       ),
       'acp',
     )
@@ -377,7 +377,7 @@ describe('detectProviders', () => {
       const providers = await detectProviders(
         system({
           isInstalled: async () => installed,
-          acpAgents: async () => [{ name: 'Kimi CLI', installed }],
+          acpAgents: async () => [{ id: 'kimi', name: 'Kimi CLI', installed }],
         }),
       )
 
