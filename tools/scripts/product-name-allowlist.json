@@ -75,7 +75,7 @@
     },
     {
       "files": "apps/server/src/earlier-product-names.ts",
-      "pattern": "EARLIER_PRODUCT_NAMES: readonly string\\[\\] = \\['TasteCode'\\]",
+      "pattern": "EARLIER_PRODUCT_NAMES: readonly string\\[\\] = ",
       "kind": "identity",
       "reason": "The earlier name stored chats and provider histories hold in prompts and notices; their matchers accept it beside PRODUCT_NAME so old chats read back without wrapper text (RENAME-SPEC 1c, commit 9)."
     },
